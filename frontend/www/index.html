@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Anubis CORS/XHR Test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; }
+    iframe { width: 100%; height: 300px; border: 2px solid #444; border-radius: 8px; }
+    button { margin-top: 1rem; padding: 0.5rem 1rem; font-size: 1rem; }
+    pre { background: #f3f3f3; padding: 1rem; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Frontend Page (Cross-Origin API Test)</h1>
+  <p>Below iframe loads <code>localhost:8081</code> through Anubis.</p>
+
+  <iframe src="http://localhost:8081/"></iframe>
+
+  <h2>XHR Test</h2>
+  <button id="callApi">Call Backend /api/hello</button>
+  <pre id="result">Result will appear here...</pre>
+
+  <script>
+    document.getElementById('callApi').onclick = async () => {
+      const resultBox = document.getElementById('result');
+      resultBox.textContent = "Requesting...";
+      try {
+        const res = await fetch('http://localhost:8081/api/hello', { method: 'GET', credentials: 'include' });
+        const text = await res.text();
+        resultBox.textContent = `${res.status} ${res.statusText}\n\n${text}`;
+      } catch (err) {
+        resultBox.textContent = "Error: " + err;
+      }
+    };
+  </script>
+</body>
+</html>

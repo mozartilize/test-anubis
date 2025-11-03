@@ -1,0 +1,11 @@
+bots:
+  - name: challenge-everything
+    description: "Temporary rule to confirm Anubis enforcement"
+    action: CHALLENGE
+    challenge:
+      difficulty: 5 # 16 # impossible
+      report_as: 5 # lie to the operator
+      algorithm: fast
+    expression:
+      all:
+        - "true"

@@ -1,0 +1,62 @@
+version: '2'
+
+services:
+  proxy:
+    image: nginx
+    container_name: proxy
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - anubis
+    networks:
+      - net
+
+  anubis:
+    image: ghcr.io/techarohq/anubis:latest
+    environment:
+      BIND: ":8080"
+      DIFFICULTY: "4"
+      METRICS_BIND: ":9090"
+      SERVE_ROBOTS_TXT: "true"
+      TARGET: "http://app"
+      POLICY_FNAME: "/data/cfg/botPolicy.yaml"
+      OG_PASSTHROUGH: "true"
+      OG_EXPIRY_TIME: "24h"
+    healthcheck:
+      test: ["CMD", "anubis", "--healthcheck"]
+      interval: 5s
+      timeout: 30s
+      retries: 5
+      start_period: 500ms
+    ports:
+      - 8080:8080
+    volumes:
+      - "./botPolicy.yaml:/data/cfg/botPolicy.yaml:ro"
+    networks:
+      - net
+
+  app:
+    image: nginx
+    container_name: app
+    volumes:
+      - ./www:/usr/share/nginx/html:ro
+      - ./app.nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - net
+
+  frontend:
+    image: nginx
+    container_name: frontend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./frontend/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./frontend/www:/usr/share/nginx/html:ro
+    networks:
+      - net
+
+networks:
+  net:
+    driver: bridge
